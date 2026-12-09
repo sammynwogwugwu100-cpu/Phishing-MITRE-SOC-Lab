@@ -1,0 +1,26 @@
+# Phishing False Positive Triage Checklist - SOC Analyst
+
+## Step 1: Check Sender
+- Does display name match email? Tom Schneeberger vs tom@sca-safety.com = OK
+- Spoofed? tom123@gmail.com or sca-safetyy.com = SUSPICIOUS
+
+## Step 2: Check Intent
+- Asking for password / OTP / login? = TRUE POSITIVE
+- Urgency? "Act now", "Account will close" = SUSPICIOUS
+- Just normal business info, no request? = LIKELY FALSE POSITIVE
+
+## Step 3: Check Link / Attachment
+- Link to real company domain? = OK
+- Link to fake domain? paypal-secure-login.ru = TRUE POSITIVE
+- Attachment .zip / .exe from unknown sender? = TRUE POSITIVE
+
+## Step 4: Decide
+- TRUE POSITIVE Link = Block URL, Reset password, Delete email
+- TRUE POSITIVE Attachment = Isolate machine, Scan malware
+- FALSE POSITIVE = Add to Allowlist, Tune Splunk rule, Close with reason
+
+## Example From This Project
+Email: Tom Schneeberger - Safety Compliance Management
+Splunk Said: T1566.002 Phishing Link
+Result: FALSE POSITIVE - Real domain, no password request, link to real company site
+Action: Tuned rule from match(_raw, "http") to keyword-based detection

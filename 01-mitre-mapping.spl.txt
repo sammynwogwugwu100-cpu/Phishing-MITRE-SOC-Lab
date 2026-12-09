@@ -1,0 +1,19 @@
+# MITRE ATT&CK Mapping for Phishing - Splunk
+
+## Detection 1 - Basic Mapping (High False Positives)
+index=main sourcetype=csv
+| eval mitre_technique=case(
+    match(_raw, "http"), "T1566.002 - Spearphishing Link",
+    match(_raw, "(?i)attachment|\\.zip|\\.exe"), "T1566.001 - Spearphishing Attachment",
+    1=1, "T1566 - General Phishing"
+)
+| stats count by mitre_technique
+
+## Detection 2 - Tuned (Reduced False Positives)
+index=main sourcetype=csv
+| eval mitre_technique=case(
+    match(_raw, "(?i)(verify your account|click here to|password.*expir|suspended)"), "T1566.002 - Link",
+    match(_raw, "(?i)\\.zip|\\.exe|\\.scr"), "T1566.001 - Attachment",
+    1=1, "T1566 - General / Needs Review"
+)
+| stats count by mitre_technique
